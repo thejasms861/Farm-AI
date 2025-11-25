@@ -357,29 +357,14 @@ The model can detect the following plant diseases:
 | **Squash** | Powdery mildew |
 | **Others** | Blueberry, Raspberry, Soybean (Healthy) |
 
-## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
 
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
 
 ## 👥 Authors
 
 - **Thejas M S** - [@thejasms861](https://github.com/thejasms861)
 
-## 🙏 Acknowledgments
 
-- Original AgriSens project by [@ravikant-diwakar](https://github.com/ravikant-diwakar)
-- TensorFlow and Keras teams
-- Plant disease dataset contributors
-
-## 📧 Contact
-
-For questions or support, please open an issue on GitHub.
-
----
 
 **Made with ❤️ for Farmers** 🌾
 
