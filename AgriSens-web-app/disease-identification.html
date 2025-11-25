@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Identification - FarmAI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f0ff;
+        }
+
+        .upload-area.dragover {
+            background: #e8e8ff;
+            border-color: #764ba2;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .preview-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #f0f8ff;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .result-text {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .note {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff9e6;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .note-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .note-text {
+            color: #666;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 Plant Disease Identification</h1>
+        <p class="subtitle">Upload an image of your plant to detect diseases</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📸</div>
+            <p class="upload-text">Click to upload or drag and drop</p>
+            <p class="upload-hint">Supported formats: JPG, PNG (Max size: 10MB)</p>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="preview-container" id="previewContainer">
+            <img id="previewImage" class="preview-image" alt="Preview">
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px; color: #667eea;">Analyzing image...</p>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-title">Analysis Result:</div>
+            <div class="result-text" id="resultText"></div>
+        </div>
+
+        <div class="note">
+            <div class="note-title">📝 How to Use:</div>
+            <p class="note-text"><strong>Step 1:</strong> Start the API server by running the following commands:</p>
+            <pre style="background: #f5f5f5; padding: 10px; border-radius: 5px; margin: 10px 0; overflow-x: auto;">cd ../PLANT-DISEASE-IDENTIFICATION
+pip install -r requirements_api.txt
+python app.py</pre>
+            <p class="note-text"><strong>Step 2:</strong> Once the server is running at http://localhost:5000, upload an image of your plant leaf to get instant disease detection results!</p>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="index.html" class="back-btn">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const loading = document.getElementById('loading');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultText = document.getElementById('resultText');
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImage.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                    
+                    // Show loading
+                    loading.style.display = 'block';
+                    resultContainer.style.display = 'none';
+                    
+                    // Call API
+                    analyzeImage(file);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Please upload a valid image file');
+            }
+        }
+
+        async function analyzeImage(file) {
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+
+                // Call the Flask API
+                const response = await fetch('http://localhost:5000/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                resultContainer.style.display = 'block';
+
+                if (data.success) {
+                    const isHealthy = data.disease.toLowerCase().includes('healthy');
+                    const statusIcon = isHealthy ? '✅' : '⚠️';
+                    const statusColor = isHealthy ? '#4CAF50' : '#ff9800';
+                    
+                    resultText.innerHTML = `
+                        <div style="padding: 15px; background: white; border-radius: 10px; margin-bottom: 15px;">
+                            <h2 style="color: ${statusColor}; margin-bottom: 10px;">${statusIcon} Analysis Complete</h2>
+                            <div style="margin: 15px 0;">
+                                <strong>Plant Type:</strong> <span style="font-size: 1.1rem; color: #667eea;">${data.plant}</span>
+                            </div>
+                            <div style="margin: 15px 0;">
+                                <strong>Condition:</strong> <span style="font-size: 1.1rem; color: ${statusColor};">${data.disease}</span>
+                            </div>
+                            <div style="margin: 15px 0;">
+                                <strong>Confidence:</strong> <span style="font-size: 1.1rem; color: #333;">${data.confidence}%</span>
+                            </div>
+                        </div>
+                        ${!isHealthy ? `
+                        <div style="padding: 15px; background: #fff3cd; border-radius: 10px; border-left: 4px solid #ff9800;">
+                            <strong>⚠️ Recommendation:</strong>
+                            <p style="margin-top: 10px;">Your plant shows signs of ${data.disease}. Please consult with an agricultural expert for proper treatment and management strategies.</p>
+                        </div>
+                        ` : `
+                        <div style="padding: 15px; background: #d4edda; border-radius: 10px; border-left: 4px solid #4CAF50;">
+                            <strong>✅ Great News!</strong>
+                            <p style="margin-top: 10px;">Your plant appears to be healthy. Continue with regular care and monitoring.</p>
+                        </div>
+                        `}
+                    `;
+                } else {
+                    resultText.innerHTML = `
+                        <div style="color: #d32f2f;">
+                            <strong>❌ Error:</strong> ${data.error || 'Failed to analyze image'}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                resultContainer.style.display = 'block';
+                resultText.innerHTML = `
+                    <div style="padding: 15px; background: #ffebee; border-radius: 10px; border-left: 4px solid #d32f2f;">
+                        <strong>❌ Connection Error</strong>
+                        <p style="margin-top: 10px;">Unable to connect to the API server. Please make sure:</p>
+                        <ol style="margin-top: 10px; padding-left: 20px;">
+                            <li>The Flask API server is running (run app.py)</li>
+                            <li>The server is accessible at http://localhost:5000</li>
+                            <li>Your firewall allows local connections</li>
+                        </ol>
+                        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                            Error details: ${error.message}
+                        </p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
