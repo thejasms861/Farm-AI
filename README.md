@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.8+-blue)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.x-orange)
 ![Flask](https://img.shields.io/badge/Flask-3.0-lightgrey)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+
 
 FarmAI is an intelligent farming assistant that uses AI and Machine Learning to help farmers detect plant diseases, get crop recommendations, access weather forecasts, and receive farming guidance.
 
